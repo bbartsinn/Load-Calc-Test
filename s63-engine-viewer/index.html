@@ -16,11 +16,22 @@
     <a class="brand" href="./" aria-label="S63 Engine Explorer home"><span class="brand-mark">S63</span><span class="brand-title">ENGINE EXPLORER <span class="mode-label">360°</span></span></a>
     <a class="photo-link" href="photos.html">Factory photos <span aria-hidden="true">↗</span></a>
   </header>
-  <div class="model-notice" id="model-notice"><strong>Reference-based 3D reconstruction · geometry approximate</strong><span>Original S63 layout. Shapes, clearances and hidden details are illustrative; this is not factory CAD.</span></div>
+  <div class="model-notice" id="model-notice"><strong>BMW-documented systems · approximate 3D geometry</strong><span>Cooling-system inventory and firing order follow BMW references. Geometry, hose routes and valve-event timing are illustrative.</span><button type="button" class="notice-link" id="open-sources">Sources &amp; accuracy</button></div>
+  <nav class="mode-navigation" aria-label="Viewer mode"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" data-mode="cooling" aria-pressed="false">Cooling circuits</button><button type="button" data-mode="run" aria-pressed="false">Run engine</button></nav>
   <main class="workspace" id="workspace" aria-label="Interactive 360-degree engine viewer">
     <div class="canvas-host" id="canvas-host" tabindex="0" role="region" aria-label="3D engine. Drag to orbit around it. Pinch to zoom and use two fingers to pan. Arrow keys rotate; plus and minus zoom; R resets." aria-describedby="gesture-help model-notice"></div>
     <div class="view-status" aria-hidden="true"><span class="live-dot"></span><span id="view-status">FRONT QUARTER</span></div>
     <button class="canvas-button fullscreen-button" id="fullscreen" type="button" aria-label="Enter full screen" title="Full screen">⛶</button>
+    <div class="system-hud cooling-hud" id="cooling-hud" hidden>
+      <div class="circuit-buttons" role="group" aria-label="Visible cooling circuit"><button type="button" data-circuit="engine" aria-pressed="false"><i class="circuit-dot engine-dot"></i>Engine</button><button type="button" data-circuit="charge-air" aria-pressed="false"><i class="circuit-dot charge-dot"></i>Charge air</button><button type="button" data-circuit="both" aria-pressed="true">Both</button></div>
+      <button class="small-action" type="button" id="open-diagram">Circuit diagram</button>
+      <p>Circuit diagram · hose routing and mounting positions schematic</p>
+    </div>
+    <div class="system-hud running-hud" id="running-hud" hidden>
+      <button type="button" class="run-play-button" id="run-play" aria-label="Pause engine animation">Pause</button>
+      <div class="stroke-summary"><span id="monitored-cylinder-name">CYLINDER 1</span><strong id="stroke-name">Intake</strong><span class="stroke-progress"><i id="stroke-progress-fill"></i></span></div>
+      <div class="cycle-summary"><strong id="cycle-angle">0° / 720°</strong><span id="run-speed-label">Slow motion · 12 s / cycle</span></div>
+    </div>
     <div class="loading-panel" id="loading-panel" role="status"><span class="spinner"></span><strong>Building the engine view…</strong></div>
     <div class="fallback-panel" id="fallback-panel" hidden role="alert"><h1>The 3D view couldn’t start.</h1><p id="fallback-message">This browser may not support WebGL. You can still explore every factory photograph and its component labels.</p><a class="primary-button" href="photos.html">Open factory photo viewer</a><button class="plain-button" type="button" onclick="location.reload()">Try again</button></div>
     <div class="viewer-dock">
@@ -30,21 +41,49 @@
         <button id="reset-view" class="control-button" type="button" aria-label="Reset camera" title="Reset camera">↺</button>
         <span class="control-divider" aria-hidden="true"></span>
         <button id="zoom-out" class="control-button" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="zoom-in" class="control-button" type="button" aria-label="Zoom in" title="Zoom in">+</button>
-        <button id="toggle-parts" class="parts-button" type="button" aria-controls="parts-panel" aria-expanded="false"><span aria-hidden="true">▤</span> Parts</button>
+        <button id="toggle-parts" class="parts-button" type="button" aria-controls="parts-panel" aria-expanded="false"><span aria-hidden="true">▤</span><span id="controls-button-label">Parts</span></button>
       </div>
     </div>
     <aside class="parts-panel" id="parts-panel" hidden aria-labelledby="parts-title">
-      <div class="panel-heading"><div><p class="overline">LOOK INSIDE</p><h2 id="parts-title">Engine components</h2></div><button class="close-button" type="button" id="close-parts" aria-label="Close component controls">×</button></div>
+      <div class="panel-heading"><div><p class="overline" id="controls-overline">LOOK INSIDE</p><h2 id="parts-title">Engine components</h2></div><button class="close-button" type="button" id="close-parts" aria-label="Close controls">×</button></div>
+      <div id="explore-controls">
+      <section class="head-controls" aria-label="Separate cylinder heads"><h3>Separate the heads</h3><label for="head-lift-a"><span id="head-a-label">Vehicle right · cylinders 1–4</span><output id="head-lift-a-value">0%</output></label><input id="head-lift-a" type="range" min="0" max="1" step="0.01" value="0"><label for="head-lift-b"><span id="head-b-label">Vehicle left · cylinders 5–8</span><output id="head-lift-b-value">0%</output></label><input id="head-lift-b" type="range" min="0" max="1" step="0.01" value="0"><button type="button" class="wide-action" id="assemble-engine">Restore assembled engine</button><p>Visual separation, not a repair/removal sequence. Timing, manifold and hose disconnection steps are not modeled.</p></section>
       <label class="find-label" for="find-component">Find a component</label><select id="find-component"><option value="">Choose a part…</option></select>
       <div class="panel-actions"><button id="show-all" type="button">Show all</button><button id="hide-cover" type="button">Hide outer cover</button></div>
       <p class="panel-help">Switch groups on or off, then tap a visible part. Hidden geometry is illustrative.</p>
       <div class="category-list" id="category-list"></div>
+      </div>
+      <div id="cooling-controls" hidden>
+        <label class="find-label" for="find-cooling-component">Find a cooling component</label><select id="find-cooling-component"><option value="">Choose a component…</option></select>
+        <button type="button" class="wide-action" id="show-cooling-parts">Show all circuit components</button>
+        <div class="cooling-details" id="cooling-details"></div>
+        <label class="option-row"><input type="checkbox" id="cooling-ghost" checked><span>Transparent engine exterior</span></label>
+        <label class="option-row"><input type="checkbox" id="cooling-flow" checked><span>Animate circulation markers</span></label>
+        <label class="option-row"><input type="checkbox" id="cooling-labels" checked><span>Show component labels</span></label>
+        <button type="button" class="wide-action" id="open-diagram-panel">Open circuit diagram</button>
+        <p class="panel-help">Two separate liquid circuits. Colored moving markers explain connections; they do not simulate pressure, temperature or flow rate.</p>
+      </div>
+      <div id="run-controls" hidden>
+        <label class="find-label" for="run-speed">Animation speed</label><select id="run-speed"><option value="0.25">0.25× · 48 seconds per cycle</option><option value="0.5">0.5× · 24 seconds per cycle</option><option value="1" selected>1× · 12 seconds per cycle</option><option value="2">2× · 6 seconds per cycle</option></select>
+        <label class="find-label" for="monitor-cylinder">Follow a cylinder</label><select id="monitor-cylinder"><option value="1">Cylinder 1</option><option value="2">Cylinder 2</option><option value="3">Cylinder 3</option><option value="4">Cylinder 4</option><option value="5">Cylinder 5</option><option value="6">Cylinder 6</option><option value="7">Cylinder 7</option><option value="8">Cylinder 8</option></select>
+        <div class="cycle-scrubber"><label for="cycle-position">720° engine cycle <output id="cycle-position-value">0°</output></label><input id="cycle-position" type="range" min="0" max="720" step="1" value="0"></div>
+        <div class="stroke-legend"><span data-stroke="intake">Intake</span><span data-stroke="compression">Compression</span><span data-stroke="power">Power</span><span data-stroke="exhaust">Exhaust</span></div>
+        <label class="option-row"><input type="checkbox" id="run-ghost" checked><span>Transparent assembled exterior</span></label>
+        <label class="option-row"><input type="checkbox" id="run-airflow" checked><span>Show intake and exhaust flow</span></label>
+        <div class="airflow-legend" aria-label="Airflow marker colors"><span><i style="background:#67bdff"></i>Fresh air</span><span><i style="background:#c49aff"></i>Compressed</span><span><i style="background:#68e2b4"></i>Cooled intake</span><span><i style="background:#ff9c61"></i>Exhaust</span></div>
+        <label class="option-row"><input type="checkbox" id="run-combustion" checked><span>Show combustion pulses</span></label>
+        <p class="panel-help">The engine stays assembled while running. Transparency reveals the moving internals. Four-stroke timing is educational slow motion; valve events, airflow markers and combustion colors are illustrative, not a live engine or fluid simulation.</p>
+        <p class="firing-order" id="firing-order"></p>
+      </div>
+      <button type="button" class="panel-source-link" id="open-sources-panel">Sources &amp; model accuracy ↗</button>
     </aside>
     <aside class="selection-card" id="selection-card" hidden aria-live="polite" aria-labelledby="selected-name">
       <div class="selection-heading"><div><p class="overline">COMPONENT · APPROXIMATE GEOMETRY</p><h2 id="selected-name"></h2></div><button class="close-button" id="close-selection" type="button" aria-label="Close component information">×</button></div>
       <p id="selected-description"></p>
       <div class="selection-actions"><button id="focus-selection" type="button">Focus</button><button id="hide-selection" type="button">Hide part</button><button id="isolate-selection" type="button">Isolate part</button><button id="restore-parts" type="button">Show all</button></div>
     </aside>
+    <dialog class="content-dialog" id="sources-dialog" aria-labelledby="sources-title"><div class="dialog-heading"><h2 id="sources-title">Sources &amp; model accuracy</h2><button type="button" class="close-button" data-close-dialog="sources-dialog" aria-label="Close sources">×</button></div><p>This viewer combines documented original S63 systems with an approximate architectural model. It is not BMW CAD or a dimensionally verified repair model.</p><h3>What is grounded in the references</h3><p>The original engine architecture, separation of the engine and charge-air cooling circuits, component inventory, documented series connection of the external charge-air heat exchangers, and the four-stroke firing sequence.</p><h3>What is illustrative or unverified</h3><p>Castings, hidden passages, hose positions, clearances, head separation travel, valve lift profiles, turbo speed, combustion colors and all animation rates. The individual low-temperature pump/cooler hose order is unverified. No percentage accuracy, operational RPM, pressure or temperature is asserted.</p><div id="sources-list"></div><a class="dialog-photo-link" href="photos.html">Compare with the original BMW factory photographs ↗</a></dialog>
+    <dialog class="content-dialog diagram-dialog" id="cooling-diagram-dialog" aria-labelledby="diagram-title"><div class="dialog-heading"><h2 id="diagram-title">Cooling circuit diagram</h2><button type="button" class="close-button" data-close-dialog="cooling-diagram-dialog" aria-label="Close circuit diagram">×</button></div><p class="diagram-caption">Functional connections are shown schematically. Hose routing and mounting positions are approximate.</p><div id="cooling-diagram"></div><div id="diagram-details"></div><button type="button" class="panel-source-link" id="diagram-sources">View sources &amp; accuracy</button></dialog>
   </main>
   <noscript><div class="no-script">Enable JavaScript for the 360° viewer, or <a href="photos.html">open the factory photographs</a>.</div></noscript>
   <script>window.setTimeout(function(){if(!window.__S63_READY__){document.getElementById('loading-panel').hidden=true;document.getElementById('fallback-panel').hidden=false;}},15000);</script>

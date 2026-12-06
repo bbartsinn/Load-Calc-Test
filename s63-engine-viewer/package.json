@@ -6,7 +6,8 @@
   "description": "360-degree reference-based S63 engine reconstruction and factory photo viewer",
   "scripts": {
     "build": "node build.mjs",
-    "check": "node --check viewer3d.js && node --check engine-model.js && node --check app.js && node --check data.js"
+    "test:mechanics": "node tests/mechanics.mjs",
+    "check": "node --check viewer3d.js && node --check engine-model.js && node --check cooling-systems.js && node --check app.js && node --check data.js"
   },
   "engines": {
     "node": ">=18"
