@@ -15,6 +15,12 @@ A standalone, mobile-friendly reference viewer for the original BMW S63B44O0 eng
 
 This is a fixed-angle photo viewer, **not a rotatable 3D scan or service CAD model**. Display engines may have parts removed or sectioned. Markers identify visible components or explicitly named approximate locations; they do not establish an oil or coolant leak diagnosis. Hidden seals must not be represented as visible parts.
 
+### Accurate component removal: pending source geometry
+
+The requested ability to hide intercoolers and every major component requires a verified, component-separated model of the original S63B44O0, including the surfaces underneath removable assemblies. This photo viewer does not provide that feature. Its Labels checkbox hides identification markers only.
+
+As of 2026-12-05, the BMW factory photograph set and ST902 technical training manual supply useful reference views, but no complete 3D assembly. The available E70/E71 marketplace model advertises external engine-bay geometry and 107 objects; its listing does not establish full underlying surfaces or engine internals. A future model must be inspected for the correct generation, actual independent component geometry, intact hidden surfaces, assembly alignment, and permission for the intended deployment before enabling removal controls.
+
 ## Run locally
 
 Serve this directory with any static web server:
