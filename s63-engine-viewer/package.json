@@ -1,0 +1,13 @@
+{
+  "name": "s63-engine-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Touch-friendly factory photo reference for the original BMW S63 engine",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --check app.js && node --check data.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
