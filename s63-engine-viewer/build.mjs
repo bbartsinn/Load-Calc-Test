@@ -6,7 +6,7 @@ const root=path.dirname(fileURLToPath(import.meta.url));
 const destination=path.join(root,'dist');
 await rm(destination,{recursive:true,force:true});
 await mkdir(destination,{recursive:true});
-for (const file of ['index.html','styles.css','app.js','data.js','favicon.svg','assets']) {
+for (const file of ['index.html','viewer3d.css','viewer3d.js','engine-model.js','vendor','photos.html','styles.css','app.js','data.js','favicon.svg','assets']) {
   await cp(path.join(root,file),path.join(destination,file),{recursive:true});
 }
 console.log('Static site built in dist/');

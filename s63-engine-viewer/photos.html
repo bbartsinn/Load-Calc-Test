@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101418">
+  <meta name="description" content="Explore the original BMW S63 engine through factory photographs, cutaways and identified components. Touch-friendly zoom and pan.">
+  <title>S63 Engine Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#engine-viewer">Skip to engine viewer</a>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="S63 Engine Explorer home"><span class="mark">S63</span><span>ENGINE EXPLORER</span></a>
+    <a class="source-header" href="./">360° engine <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">ORIGINAL S63 · E70 X5 M / E71 X6 M</p><h1 id="page-title">Get a closer look.</h1></div>
+      <p class="intro-copy">Factory photographs and cutaways. Choose a view, zoom in and tap a marked component.</p>
+    </section>
+    <section class="engine-viewer" id="engine-viewer" aria-label="Interactive engine photo viewer">
+      <div class="viewer-topbar">
+        <div class="view-heading"><span class="view-counter" id="view-counter">01 / 09</span><h2 id="view-title">Front view</h2></div>
+        <div class="view-actions"><button type="button" id="previous-view" class="icon-button" aria-label="Previous engine view">←</button><button type="button" id="next-view" class="icon-button" aria-label="Next engine view">→</button><button type="button" id="fullscreen" class="text-button">Full screen</button></div>
+      </div>
+      <div class="part-finder"><label for="find-part">Find a part</label><select id="find-part"><option value="">Choose a component…</option value="P90045736:turbo-a">Turbocharger</option><option value="P90045736:valve-cover">Valve cover</option><option value="P90045748:cylinder">Cylinder</option><option value="P90045739:head-gasket-location">Head gasket location</option></select></div>
+      <div class="stage" id="stage" tabindex="0" role="region" aria-label="Engine photograph. Drag to pan, pinch or scroll to zoom. Use left and right arrows to change views, plus and minus to zoom, and zero to fit." aria-describedby="gesture-help">
+        <div class="image-layer" id="image-layer"><img id="engine-image" src="assets/P90045751.webp" alt="Original BMW S63 engine from the front" draggable="false"><div class="parts-layer" id="parts-layer"></div></div>
+        <div class="stage-badge">FACTORY PHOTO <span>·</span> FIXED ANGLE</div>
+        <div class="load-message" id="load-message" role="status" hidden>Loading image…</div>
+      </div>
+      <div class="viewer-toolbar">
+        <div class="zoom-controls"><button type="button" id="zoom-out" class="icon-button" aria-label="Zoom out">−</button><label class="zoom-slider-label" for="zoom-range"><span class="sr-only">Zoom</span><input type="range" min="1" max="5" step="0.05" value="1" id="zoom-range"><output id="zoom-value" for="zoom-range">1.0×</output></label><button type="button" id="zoom-in" class="icon-button" aria-label="Zoom in">+</button><button type="button" id="fit-view" class="text-button">Fit</button></div>
+        <label class="marker-toggle"><input type="checkbox" id="show-parts" checked><span>Labels</span></label>
+      </div>
+      <div class="viewer-caption"><p id="gesture-help">Pinch or scroll to zoom, then drag to move. Tap a numbered marker to identify a part.</p><a id="original-link" href="https://content.presspage.com/uploads/3243/5f11f86d-b467-42c6-92f5-082d4b4638b7/P90045751_highRes_m-twinpower-turbo-fo.jpg?10000" target="_blank" rel="noopener noreferrer">Full-resolution image ↗</a></div>
+    </section>
+    <aside id="part-details" class="part-details" aria-live="polite" hidden>
+      <div class="part-detail-content"><p class="eyebrow" id="part-visibility">VISIBLE COMPONENT</p><h3 id="part-name"></h3><p id="part-description"></p></div><button type="button" id="close-part" class="icon-button" aria-label="Close component information">×</button>
+    </aside>
+    <section class="view-gallery" aria-labelledby="gallery-title"><div class="section-label"><h2 id="gallery-title">Choose your angle</h2><p id="gallery-count">9 factory views</p></div><div class="thumbnail-grid" id="thumbnail-grid"></div></section>
+    <footer><p>Original S63B44O0 · BMW factory media, 2009. Images © BMW AG.</p><p>Fixed-angle photographs, not a rotatable 3D scan. Cutaway engines have parts removed or sectioned. Component markers identify visible parts or clearly stated approximate locations.</p><a href="https://newsroom.bmwgroup.com/americas/bmw-m-presents-two-ultra-high-performance-sports-activity-models-the-bmw-x5-m-and-x6-m" target="_blank" rel="noopener noreferrer">View the original BMW media collection ↗</a></footer>
+  </main>
+  <noscript><div class="noscript">Enable JavaScript to switch views and use the component labels. <a href="assets/P90045751.webp">Open the front engine photograph</a>.</div></noscript>
+</body>
+</html>
